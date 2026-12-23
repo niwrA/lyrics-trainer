@@ -182,6 +182,8 @@ const messages: Record<Lang, Messages> = {
     noVocabulary:
       "No vocabulary data for this song. Add words and translations/explanations via JSON.",
     noUsableVocabulary: "No usable vocabulary meanings yet. Add a translation or explanation to train these words.",
+    needTwoLyricLines: "Add at least two non-empty lyric lines.",
+    noTrainableLines: "No eligible lyric lines for this exercise. Choose another mode or add lyrics.",
     manageVocabulary: "Manage vocabulary",
 
     songSets: "Song Sets",
@@ -409,6 +411,7 @@ const messages: Record<Lang, Messages> = {
     noVocabulary:
       "Sin datos de vocabulario para esta canción. Añade palabras y traducciones/explicaciones mediante JSON.",
     noUsableVocabulary: "Todavía no hay significados utilizables. Añade una traducción o explicación para practicar estas palabras.",
+    noTrainableLines: "No hay líneas de letra aptas para este ejercicio. Elige otro modo o añade letra.",
     manageVocabulary: "Gestionar vocabulario",
 
     songSets: "Conjuntos de canciones",

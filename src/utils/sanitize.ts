@@ -4,7 +4,7 @@
 
 import type { Song, SongSet, Word } from "../types";
 import { cryptoRandomId } from "./math";
-import { normalizeLines } from "./text";
+import { lyricOccurrences } from "./text";
 
 export function validateSongSet(x: any): SongSet | null {
   if (!x || typeof x !== "object") return null;
@@ -17,7 +17,7 @@ export function validateSongSet(x: any): SongSet | null {
   const songs = Array.isArray(x.songs)
     ? x.songs
         .map((s: any) => sanitizeSong(s))
-        .filter((s): s is Song => !!s && s.lines.length >= 2 && !!s.title)
+        .filter((s): s is Song => !!s && lyricOccurrences(s.lines).length >= 2 && !!s.title)
     : [];
 
   if (!name || !songs.length) return null;
@@ -34,9 +34,9 @@ export function sanitizeSong(x: any): Song | null {
   if (!x) return null;
   const title = String(x.title ?? "").trim();
   const lines = Array.isArray(x.lines)
-    ? x.lines.map((l: any) => String(l).trim()).filter((l: string) => l)
+    ? x.lines.map((l: any) => String(l ?? ""))
     : [];
-  if (!title || lines.length < 2) return null;
+  if (!title || lyricOccurrences(lines).length < 2) return null;
   return {
     id: String(x.id ?? cryptoRandomId()),
     title,
@@ -45,7 +45,7 @@ export function sanitizeSong(x: any): Song | null {
     createdAt: x.createdAt
       ? String(x.createdAt)
       : new Date().toISOString(),
-    lines: normalizeLines(lines),
+    lines,
     vocabulary: sanitizeVocabulary(x.vocabulary),
   };
 }

@@ -9,6 +9,7 @@ import {
   normalizeForCompare,
   buildWordCorpus,
   isWord,
+  tokenizeLyric,
   similarityScore,
 } from "../utils/text";
 
@@ -23,9 +24,7 @@ export function useCloze() {
     tokens: ClozeToken[];
     blanks: Extract<ClozeToken, { type: "blank" }>[];
   } {
-    const parts = line.match(/[\p{L}\p{N}''\-]+|[^\p{L}\p{N}''\-]+/gu) ?? [
-      line,
-    ];
+    const parts = tokenizeLyric(line);
 
     const wordIndices: number[] = [];
     for (let i = 0; i < parts.length; i++)
