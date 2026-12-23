@@ -75,7 +75,7 @@
               <div class="song-meta">
                 <span v-if="s.artist">{{ s.artist }}</span>
                 <span v-if="s.album">• {{ s.album }}</span>
-                <span>• {{ t("linesCount", { n: s.lines.length }) }}</span>
+                <span>• {{ t("linesCount", { n: lyricOccurrences(s.lines).length }) }}</span>
               </div>
             </button>
 
@@ -165,6 +165,7 @@ import { useSongs } from "../../composables/useSongs";
 import { useI18n } from "../../composables/useI18n";
 import { useSettings } from "../../composables/useSettings";
 import type { Song } from "../../types";
+import { lyricOccurrences } from "../../utils/text";
 
 // Props & Emits
 const emit = defineEmits<{
@@ -240,8 +241,8 @@ const sortedFilteredSongs = computed(() => {
     let bVal: any = b[key];
 
     if (key === "lines") {
-      aVal = (a.lines?.length ?? 0) as any;
-      bVal = (b.lines?.length ?? 0) as any;
+      aVal = lyricOccurrences(a.lines ?? []).length as any;
+      bVal = lyricOccurrences(b.lines ?? []).length as any;
     }
 
     if (typeof aVal === "string") aVal = (aVal as string).toLowerCase();
@@ -288,7 +289,10 @@ function handlePasteSong() {
     alert(t("pasteLyricsFirst"));
     return;
   }
-  addSongFromPaste(pasteForm.title, pasteForm.artist, pasteForm.album, pasteForm.text);
+  if (!addSongFromPaste(pasteForm.title, pasteForm.artist, pasteForm.album, pasteForm.text)) {
+    alert(t("needTwoLyricLines"));
+    return;
+  }
   clearPasteForm();
   sourceTab.value = "library";
   emit("navigate", "train");

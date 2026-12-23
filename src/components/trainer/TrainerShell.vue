@@ -7,7 +7,7 @@
         <div class="small">
           <span v-if="currentSong.artist">{{ currentSong.artist }}</span>
           <span v-if="currentSong.album"> • {{ currentSong.album }}</span>
-          <span> • {{ t("linesCount", { n: currentSong.lines.length }) }}</span>
+          <span> • {{ t("linesCount", { n: training.eligibleLineCount }) }}</span>
         </div>
       </div>
     </div>
@@ -89,7 +89,7 @@
       <div v-if="settings.mode !== 'vocabulary'" class="stat">
         <div class="label">{{ t("statsLineIndex") }}</div>
         <div class="value">
-          {{ t("indexOf", { i: training.currentIndex + 1, n: currentSong.lines.length }) }}
+          {{ t("indexOf", { i: training.currentIndex + 1, n: training.eligibleLineCount }) }}
         </div>
       </div>
     </div>

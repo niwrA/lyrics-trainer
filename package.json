@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:editor": "npm run build && node --test tests/vocabulary-editor-browser.mjs",
-    "test:training": "npm run build && node --test tests/training-browser.mjs"
+    "test:training": "npm run build && node --test tests/training-browser.mjs",
+    "test:structure": "npm run build && node --test tests/lyric-structure-browser.mjs"
   },
   "dependencies": {
     "vue": "^3.5.24"

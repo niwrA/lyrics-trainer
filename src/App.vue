@@ -251,7 +251,8 @@
               </select>
             </div>
 
-            <TrainerShell 
+            <div v-if="!hasTrainingRound" class="empty">{{ t("noTrainableLines") }}</div>
+            <TrainerShell v-else
               :current-song="currentSong" 
               :settings="settings" 
               :training="training" 
@@ -287,7 +288,7 @@ import { useSongs } from "./composables/useSongs";
 import { useSettings } from "./composables/useSettings";
 import { sanitizeSong } from "./utils/sanitize";
 import { clamp, randomInt, shuffle, sampleUnique, cryptoRandomId } from "./utils/math";
-import { compareText, normalizeForCompare, buildWordCorpus, splitIntoLines, normalizeLines } from "./utils/text";
+import { compareText, normalizeForCompare, buildWordCorpus, splitIntoLines, lyricOccurrences, tokenizeLyric, isWord } from "./utils/text";
 import type { Lang } from "./types";
 
 /**
@@ -545,6 +546,18 @@ const currentSong = computed(
   () => songs.value.find((s) => s.id === currentSongId.value) ?? null
 );
 
+// A source-indexed projection skips blank stanza separators without dropping repeats.
+const occurrences = computed(() => lyricOccurrences(currentSong.value?.lines ?? []));
+const currentLineMode = computed(() => settings.mode === "type" && settings.typeTarget === "currentLine");
+const promptIndices = computed(() => occurrences.value.flatMap((_, index) => {
+  if (currentLineMode.value) return [index];
+  const next = occurrences.value[index + 1];
+  if (!next) return [];
+  // A punctuation-only answer has no cloze blank to fill.
+  return settings.mode === "cloze" && !tokenizeLyric(next.text).some(isWord) ? [] : [index];
+}));
+const hasTrainingRound = computed(() => settings.mode === "vocabulary" || promptIndices.value.length > 0);
+
 // ✅ NEW: Unified training ref for TrainerShell
 const training = computed(() => ({
   stats,
@@ -552,6 +565,8 @@ const training = computed(() => ({
   roundLocked: roundLocked.value,
   feedback,
   currentIndex: currentIndex.value,
+  eligibleLineCount: occurrences.value.length,
+  sourceLineIndex: occurrences.value[currentIndex.value]?.sourceIndex ?? null,
   promptLine: promptLine.value,
   answerLine: answerLine.value,
   mcqChoices: mcqChoices.value,
@@ -698,10 +713,7 @@ function saveEditedSong() {
         title: visualEditData.title.trim(),
         artist: visualEditData.artist.trim() || undefined,
         album: visualEditData.album.trim() || undefined,
-        lines: visualEditData.lyricsText
-          .split("\n")
-          .map((l) => l.trim())
-          .filter((l) => l.length > 0),
+        lines: splitIntoLines(visualEditData.lyricsText),
         vocabulary: visualEditData.vocabulary.length > 0 ? visualEditData.vocabulary : undefined,
         createdAt: songs.value.find((s) => s.id === editingSongId.value)?.createdAt || new Date().toISOString(),
       };
@@ -720,6 +732,7 @@ function saveEditedSong() {
     const idx = songs.value.findIndex((s) => s.id === editingSongId.value);
     if (idx !== -1) {
       songs.value[idx] = validated;
+      if (currentSongId.value === validated.id) resetRound(true);
       setFeedback(true, t("songUpdated"));
       setTimeout(() => {
         editingSongId.value = null;
@@ -836,12 +849,11 @@ function resetRound(resetIndex: boolean) {
   resetRoundUiState();
 
   if (!currentSong.value) return;
-  const n = currentSong.value.lines.length;
-  if (n < 2) return;
-
-  if (resetIndex) {
-    currentIndex.value =
-      settings.order === "sequence" ? 0 : randomInt(0, n - 2);
+  const indices = promptIndices.value;
+  if (resetIndex || !indices.includes(currentIndex.value)) {
+    currentIndex.value = indices.length
+      ? indices[settings.order === "sequence" ? 0 : randomInt(0, indices.length - 1)]
+      : 0;
     // Also reset cloze progression counters on full reset
     clozeConsecutiveCorrect.value = 0;
     clozeConsecutiveIncorrect.value = 0;
@@ -862,10 +874,11 @@ function newPrompt() {
 
   resetRoundUiState();
 
-  const n = currentSong.value.lines.length;
-  if (settings.order === "sequence")
-    currentIndex.value = (currentIndex.value + 1) % Math.max(1, n - 1);
-  else currentIndex.value = randomInt(0, n - 2);
+  const indices = promptIndices.value;
+  if (indices.length) {
+    const next = (indices.indexOf(currentIndex.value) + 1) % indices.length;
+    currentIndex.value = indices[settings.order === "sequence" ? next : randomInt(0, indices.length - 1)];
+  }
 
   buildPromptAndAnswer();
   buildExerciseArtifacts();
@@ -881,21 +894,18 @@ function buildPromptAndAnswer() {
     return;
   }
 
-  const lines = currentSong.value.lines;
-
-  const safeIdx = clamp(currentIndex.value, 0, lines.length - 2);
-
-  if (settings.mode === "type" && settings.typeTarget === "currentLine") {
-    promptLine.value = lines[safeIdx];
-    answerLine.value = lines[safeIdx];
-  } else {
-    promptLine.value = lines[safeIdx];
-    answerLine.value = lines[safeIdx + 1];
-  }
+  const index = currentIndex.value;
+  promptLine.value = occurrences.value[index]?.text ?? "";
+  answerLine.value = occurrences.value[index + (currentLineMode.value ? 0 : 1)]?.text ?? "";
 }
 
 function buildExerciseArtifacts() {
-  if (!currentSong.value) return;
+  if (!currentSong.value || !hasTrainingRound.value) {
+    mcqChoices.value = [];
+    clozeTokens.value = [];
+    clozeChoices.value = [];
+    return;
+  }
 
   if (settings.mode === "nextLine") {
     mcqChoices.value = buildNextLineChoices(currentIndex.value);
@@ -914,9 +924,9 @@ function buildExerciseArtifacts() {
     clozeTokens.value = tokens;
     activeBlankIndex.value = 0;
 
-    if (settings.clozeInput === "choice")
+    if (settings.clozeInput === "choice" && blanks[0])
       clozeChoices.value = buildClozeChoices(
-        blanks[0]?.correct ?? "",
+        blanks[0].correct,
         settings.optionCount
       );
     else clozeChoices.value = [];
@@ -1280,13 +1290,13 @@ function setActiveBlankIndex(idx: number): void {
  * -----------------------------
  */
 function buildNextLineChoices(index: number): Choice[] {
-  const s = currentSong.value!;
-  const correct = s.lines[index + 1];
+  const lines = occurrences.value.map(occurrence => occurrence.text);
+  const correct = lines[index + 1];
   const correctKey = normalizeForCompare(correct, "punct");
 
   const optionCount = clamp(settings.optionCount, 3, 6);
 
-  const pool = s.lines
+  const pool = lines
     .map((line, idx) => ({
       line,
       idx,
@@ -1376,7 +1386,7 @@ function buildClozeTokens(
   line: string,
   missingCount: number
 ): { tokens: ClozeToken[]; blanks: Extract<ClozeToken, { type: "blank" }>[] } {
-  const parts = line.match(/[\p{L}\p{N}’'\-]+|[^\p{L}\p{N}’'\-]+/gu) ?? [line];
+  const parts = tokenizeLyric(line);
 
   const wordIndices: number[] = [];
   for (let i = 0; i < parts.length; i++)
@@ -1405,10 +1415,6 @@ function buildClozeTokens(
   }
 
   return { tokens, blanks };
-}
-
-function isWord(s: string): boolean {
-  return /^[\p{L}\p{N}’'\-]+$/u.test(s);
 }
 
 function pickWeightedIndices(wordIndices: number[], k: number): Set<number> {

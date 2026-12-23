@@ -9,7 +9,7 @@ import type { Song, SongSet } from "../types";
 import { LS_SONGS } from "../utils/storage";
 import { sanitizeSong, validateSongSet } from "../utils/sanitize";
 import { cryptoRandomId, sampleUnique } from "../utils/math";
-import { normalizeLines, splitIntoLines } from "../utils/text";
+import { lyricOccurrences, splitIntoLines } from "../utils/text";
 import { downloadText } from "../utils/export";
 
 // --- Singleton state (shared across all useSongs() calls) ---
@@ -181,8 +181,8 @@ export function useSongs() {
     album: string | undefined,
     lyricsText: string
   ): boolean {
-    const lines = normalizeLines(splitIntoLines(lyricsText));
-    if (lines.length < 2) return false;
+    const lines = splitIntoLines(lyricsText);
+    if (lyricOccurrences(lines).length < 2) return false;
     const set = getCurrentSet();
     if (!set) return false;
     const song: Song = {

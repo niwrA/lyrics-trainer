@@ -9,7 +9,8 @@ export function compareText(a: string, b: string, mode: Normalize): boolean {
 }
 
 export function normalizeForCompare(s: string, mode: Normalize): string {
-  const x = s ?? "";
+  // Canonical Unicode equivalence applies to answers only; the source stays verbatim.
+  const x = (s ?? "").normalize("NFC");
   if (mode === "strict") return x.trim();
   if (mode === "basic") return x.trim().toLowerCase().replace(/\s+/g, " ");
   return x
@@ -20,36 +21,36 @@ export function normalizeForCompare(s: string, mode: Normalize): string {
     .trim();
 }
 
+// Preserve occurrences and explicit separators, including leading/trailing whitespace.
 export function splitIntoLines(text: string): string[] {
-  return text
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+  return text.replace(/\r\n?/g, "\n").split("\n");
 }
 
-export function normalizeLines(lines: string[]): string[] {
-  const out: string[] = [];
-  for (const l of lines) {
-    if (out.length === 0 || out[out.length - 1] !== l) out.push(l);
-  }
-  return out;
+// A projection, not a rewrite: each eligible line retains its original source index.
+export function lyricOccurrences(lines: readonly string[]): { text: string; sourceIndex: number }[] {
+  return lines.flatMap((text, sourceIndex) =>
+    typeof text === "string" && text.trim() ? [{ text, sourceIndex }] : []);
 }
 
-export function buildWordCorpus(lines: string[]): string[] {
-  const set = new Set<string>();
-  for (const line of lines) {
-    const words = line.match(/[\p{L}\p{N}''\-]+/gu) ?? [];
-    for (const w of words) {
-      const ww = w.trim();
-      if (ww.length >= 2) set.add(ww);
-    }
-  }
-  return Array.from(set);
+// A decomposed accent or tilde belongs to its original token. Never rewrite source bytes.
+export function tokenizeLyric(line: string): string[] {
+  return line.match(/[\p{L}\p{N}\p{M}’'\-]+|[^\p{L}\p{N}\p{M}’'\-]+/gu) ?? [line];
 }
 
 export function isWord(s: string): boolean {
-  return /^[\p{L}\p{N}''\-]+$/u.test(s);
+  return /^[\p{L}\p{N}\p{M}’'\-]+$/u.test(s) && /[\p{L}\p{N}]/u.test(s);
+}
+
+export function buildWordCorpus(lines: string[]): string[] {
+  const words = new Map<string, string>();
+  for (const line of lines) {
+    for (const word of tokenizeLyric(line)) {
+      if (isWord(word) && word.normalize("NFC").length >= 2 && !words.has(word.normalize("NFC"))) {
+        words.set(word.normalize("NFC"), word);
+      }
+    }
+  }
+  return Array.from(words.values());
 }
 
 export function commonPrefixLen(a: string, b: string): number {
