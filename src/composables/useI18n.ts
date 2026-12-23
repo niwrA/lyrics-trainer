@@ -181,6 +181,7 @@ const messages: Record<Lang, Messages> = {
     vocabularyExplanation: "Explanation",
     noVocabulary:
       "No vocabulary data for this song. Add words and translations/explanations via JSON.",
+    noUsableVocabulary: "No usable vocabulary meanings yet. Add a translation or explanation to train these words.",
     manageVocabulary: "Manage vocabulary",
 
     songSets: "Song Sets",
@@ -407,6 +408,7 @@ const messages: Record<Lang, Messages> = {
     vocabularyExplanation: "Explicación",
     noVocabulary:
       "Sin datos de vocabulario para esta canción. Añade palabras y traducciones/explicaciones mediante JSON.",
+    noUsableVocabulary: "Todavía no hay significados utilizables. Añade una traducción o explicación para practicar estas palabras.",
     manageVocabulary: "Gestionar vocabulario",
 
     songSets: "Conjuntos de canciones",

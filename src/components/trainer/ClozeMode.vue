@@ -119,15 +119,7 @@ function choiceClassWord(word: string): Record<string, boolean> {
 function submitTypedCloze(): void {
   if (props.training.roundLocked) return;
 
-  const activeBlank = props.training.clozeBlanks[props.training.activeBlankIndex];
-  if (!activeBlank) return;
-
-  props.training.submitTypedLine(activeBlank.correct, props.settings.normalize);
-  
-  // Fill the blank
-  if (props.training.feedback.ok) {
-    activeBlank.filled = props.training.typedInput;
-  }
+  props.training.submitTypedCloze();
 }
 
 // Submit a cloze choice answer

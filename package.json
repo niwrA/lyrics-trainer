@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:editor": "npm run build && node --test tests/vocabulary-editor-browser.mjs"
+    "test:editor": "npm run build && node --test tests/vocabulary-editor-browser.mjs",
+    "test:training": "npm run build && node --test tests/training-browser.mjs"
   },
   "dependencies": {
     "vue": "^3.5.24"

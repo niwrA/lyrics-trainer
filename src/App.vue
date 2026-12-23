@@ -530,12 +530,16 @@ const typedInput = ref("");
 // Vocabulary training state
 const vocabIndex = ref(0);
 const vocabChoices = ref<string[]>([]);
-const currentWord = computed(() => {
-  if (!currentSong.value?.vocabulary || vocabIndex.value >= currentSong.value.vocabulary.length) {
-    return null;
-  }
-  return currentSong.value.vocabulary[vocabIndex.value];
-});
+// Keep incomplete entries in the library, but never offer them as questions.
+function vocabularyMeaning(word: Word): string {
+  const translation = typeof word.translation === "string" ? word.translation.trim() : "";
+  const explanation = typeof word.explanation === "string" ? word.explanation.trim() : "";
+  return translation || explanation;
+}
+const trainableVocabulary = computed(() =>
+  (currentSong.value?.vocabulary ?? []).filter((word) => word && typeof word.word === "string" && word.word.trim() && vocabularyMeaning(word))
+);
+const currentWord = computed(() => trainableVocabulary.value[vocabIndex.value] ?? null);
 
 const currentSong = computed(
   () => songs.value.find((s) => s.id === currentSongId.value) ?? null
@@ -567,6 +571,7 @@ const training = computed(() => ({
   vocabIndex: vocabIndex.value,
   vocabChoices: vocabChoices.value,
   currentWord: currentWord.value,
+  currentVocabularyMeaning: currentWord.value ? vocabularyMeaning(currentWord.value) : "",
   showContinue: showContinue.value,
   // Methods
   submitChoice,
@@ -1004,6 +1009,37 @@ function submitTypedLine() {
   }
 }
 
+function trackClozeCorrect() {
+  // Track progression on each correct blank
+  clozeConsecutiveIncorrect.value = 0;
+  clozeConsecutiveCorrect.value += 1;
+
+  // Increase difficulty after 4 consecutive correct answers
+  if (settings.clozeProgression === "on" && clozeConsecutiveCorrect.value >= 4) {
+    clozeMissingCount.value = clamp(
+      clozeMissingCount.value + 1,
+      1,
+      settings.clozeMaxMissing
+    );
+    clozeConsecutiveCorrect.value = 0; // Reset counter after increasing
+  }
+}
+function trackClozeIncorrect() {
+  // Track progression on incorrect blank
+  clozeConsecutiveCorrect.value = 0;
+  clozeConsecutiveIncorrect.value += 1;
+
+  // Decrease difficulty after 2 consecutive incorrect answers
+  if (settings.clozeProgression === "on" && clozeConsecutiveIncorrect.value >= 2) {
+    clozeMissingCount.value = clamp(
+      clozeMissingCount.value - 1,
+      1,
+      settings.clozeMaxMissing
+    );
+    clozeConsecutiveIncorrect.value = 0; // Reset counter after decreasing
+  }
+}
+
 function submitClozeChoice(word: string) {
   if (roundLocked.value) return;
   const blank = clozeBlanks.value[activeBlankIndex.value];
@@ -1021,19 +1057,7 @@ function submitClozeChoice(word: string) {
     blank.filled = blank.correct;
     setFeedback(true, t("wordCorrect"));
 
-    // Track progression on each correct blank
-    clozeConsecutiveIncorrect.value = 0;
-    clozeConsecutiveCorrect.value += 1;
-
-    // Increase difficulty after 4 consecutive correct answers
-    if (settings.clozeProgression === "on" && clozeConsecutiveCorrect.value >= 4) {
-      clozeMissingCount.value = clamp(
-        clozeMissingCount.value + 1,
-        1,
-        settings.clozeMaxMissing
-      );
-      clozeConsecutiveCorrect.value = 0; // Reset counter after increasing
-    }
+    trackClozeCorrect();
 
     const nextIdx = findNextUnfilledBlankIndex();
     if (nextIdx === -1) {
@@ -1056,19 +1080,7 @@ function submitClozeChoice(word: string) {
       `${t("correctLabel")}: "${blank.correct}"`
     );
 
-    // Track progression on incorrect blank
-    clozeConsecutiveCorrect.value = 0;
-    clozeConsecutiveIncorrect.value += 1;
-
-    // Decrease difficulty after 2 consecutive incorrect answers
-    if (settings.clozeProgression === "on" && clozeConsecutiveIncorrect.value >= 2) {
-      clozeMissingCount.value = clamp(
-        clozeMissingCount.value - 1,
-        1,
-        settings.clozeMaxMissing
-      );
-      clozeConsecutiveIncorrect.value = 0; // Reset counter after decreasing
-    }
+    trackClozeIncorrect();
 
     // keep roundLocked = false so they can try again
   }
@@ -1076,7 +1088,7 @@ function submitClozeChoice(word: string) {
 
 
 function submitTypedCloze() {
-  if (roundLocked.value) return;
+  if (roundLocked.value || !clozeBlanks.value.length) return;
 
   const missing = clozeBlanks.value.map((b) => b.correct);
   const typed = typedInput.value.trim();
@@ -1085,12 +1097,15 @@ function submitTypedCloze() {
   stats.total += 1;
   if (ok) {
     stats.correct += 1;
-    for (const b of clozeBlanks.value) b.filled = b.correct;
+    for (const b of clozeBlanks.value) {
+      b.filled = b.correct;
+      trackClozeCorrect();
+    }
     finalizeClozeRound(true);
   } else {
     revealAnswer.value = true;
+    trackClozeIncorrect();
     finalizeClozeRound(false, `${t("expectedLabel")}: "${missing.join(" ")}"`);
-    // finalizeClozeRound(false) currently locks; that's fine
   }
 }
 
@@ -1113,7 +1128,11 @@ function submitVocabularyChoice(chosenOption: string) {
   roundLocked.value = true;
 
   // The correct answer is either translation or explanation (prefer translation)
-  const correct = currentWord.value.translation || currentWord.value.explanation || "";
+  const correct = vocabularyMeaning(currentWord.value);
+  if (!correct) {
+    roundLocked.value = false;
+    return;
+  }
   const ok = chosenOption === correct;
 
   stats.total += 1;
@@ -1132,35 +1151,33 @@ function submitVocabularyChoice(chosenOption: string) {
 }
 
 function advanceVocabQuestion() {
-  if (!currentSong.value?.vocabulary) return;
-  // Use longer delay if there are feedback details (explanation), otherwise use default
+  if (!trainableVocabulary.value.length) return;
   const delayMs = feedback.details ? GOOD_WITH_DETAILS_MS : GOOD_MS;
-  setTimeout(() => {
-    const n = currentSong.value!.vocabulary!.length;
-    if (settings.order === "sequence") {
-      vocabIndex.value = (vocabIndex.value + 1) % Math.max(1, n);
-    } else {
-      vocabIndex.value = randomInt(0, n - 1);
-    }
-    resetRoundUiState();
-    buildVocabularyOptions();
+  if (advanceTimer !== null) clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(() => {
+    advanceTimer = null;
+    nextVocabularyQuestion();
   }, delayMs);
 }
 
+function nextVocabularyQuestion() {
+  const count = trainableVocabulary.value.length;
+  vocabIndex.value = count === 0 ? 0 : settings.order === "sequence"
+    ? (vocabIndex.value + 1) % count : randomInt(0, count - 1);
+  resetRoundUiState();
+  buildVocabularyOptions();
+}
+
 function buildVocabularyOptions() {
-  if (!currentWord.value) return;
-
-  // Build choices from all possible answers (translations + explanations) from vocabulary
-  const correctAnswer = currentWord.value.translation || currentWord.value.explanation || "";
-
-  if (!currentSong.value?.vocabulary) {
+  const correctAnswer = currentWord.value ? vocabularyMeaning(currentWord.value) : "";
+  if (!correctAnswer) {
     vocabChoices.value = [];
     return;
   }
 
-  // Get all possible answers from this song's vocabulary
-  const allAnswers = currentSong.value.vocabulary
-    .map((w) => w.translation || w.explanation || "")
+  // Only trainable entries can supply a distractor.
+  const allAnswers = trainableVocabulary.value
+    .map(vocabularyMeaning)
     .filter((a) => a && a !== correctAnswer);
 
   // Sample unique wrong answers
@@ -1434,10 +1451,12 @@ function continueAfterWrong() {
   showContinue.value = false;
   roundLocked.value = false;
   typedInput.value = "";
-  newPrompt();
+  if (settings.mode === "vocabulary") nextVocabularyQuestion();
+  else newPrompt();
 }
 function tryAgainSamePrompt() {
   // keep same prompt/answer, just let them attempt again
+  revealAnswer.value = false;
   showContinue.value = false;
   roundLocked.value = false;
   typedInput.value = "";
