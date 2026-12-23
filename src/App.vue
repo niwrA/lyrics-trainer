@@ -665,7 +665,8 @@ function startEditSong(id: string) {
   visualEditData.artist = song.artist || "";
   visualEditData.album = song.album || "";
   visualEditData.lyricsText = song.lines.join("\n");
-  visualEditData.vocabulary = song.vocabulary ? [...song.vocabulary] : [];
+  // Each entry is a mutable visual draft; Cancel must not mutate the saved song.
+  visualEditData.vocabulary = song.vocabulary?.map((item) => ({ ...item })) ?? [];
 
   selectedText.value = "";
   translationData.word = "";

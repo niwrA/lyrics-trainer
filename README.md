@@ -7,3 +7,7 @@ Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://
 ## Functional specification
 
 The [Capability Studio workspace](.capability-studio/workspace.json) describes the existing lyrics and vocabulary training capabilities and proposed development directions. Observed definitions are based on source inspection, not runtime verification. The shared work board is maintained separately in Capability Studio.
+
+## Focused browser check
+
+Run `npm ci`, then `npx playwright install chromium` once and `npm run test:editor` on demand. This uses a fresh browser profile with a synthetic song to check that Cancel and Close do not persist vocabulary edits (including export and reload), and that explicit Save does. A locally installed Chromium can be supplied through `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. It does not use or modify a real song library.
