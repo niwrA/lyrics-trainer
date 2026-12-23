@@ -4,7 +4,7 @@
 
     <!-- Empty state -->
     <div v-if="!currentWord" class="empty">
-      {{ t("noVocabulary") }}
+      {{ t(currentSong?.vocabulary?.length ? "noUsableVocabulary" : "noVocabulary") }}
     </div>
 
     <!-- Vocabulary exercise -->
@@ -37,7 +37,6 @@
 import { computed } from "vue";
 import { useI18n } from "../../composables/useI18n";
 import { useSettings } from "../../composables/useSettings";
-import { normalizeForCompare } from "../../utils/text";
 import type { Song } from "../../types";
 
 interface Props {
@@ -55,9 +54,7 @@ const currentWord = computed(() => {
   if (!props.training || !props.currentSong || props.settings.mode !== "vocabulary") {
     return null;
   }
-  const song = props.currentSong;
-  const vocab = song.vocabulary?.[props.training.vocabIndex];
-  return vocab ?? null;
+  return props.training.currentWord ?? null;
 });
 
 // Determine CSS class for vocabulary choice
@@ -69,7 +66,7 @@ function choiceClassVocab(option: string): Record<string, boolean> {
 
   // After feedback is shown
   const isCorrect = 
-    option === (currentWord.value.translation || currentWord.value.explanation);
+    option === props.training.currentVocabularyMeaning;
 
   return {
     correct: isCorrect && props.training.feedback.ok,
