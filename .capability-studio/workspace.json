@@ -1,0 +1,1451 @@
+{
+  "version": 1,
+  "name": "Lyrics Trainer",
+  "categories": [
+    "Library",
+    "Training"
+  ],
+  "roles": [
+    {
+      "id": "lyrics.role.learner",
+      "name": "Learner",
+      "description": "A singer or language learner working with a personal collection of lyrics."
+    }
+  ],
+  "terms": [
+    {
+      "id": "lyrics.Song",
+      "name": "Song",
+      "description": "A locally identifiable lyric-training song, not yet a shared musical-work identity.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "album": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:capability-studio:term:lyrics.VocabularyEntry"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "createdAt",
+          "lines"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "Song / Word / SongSet"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.VocabularyEntry",
+      "name": "Vocabulary entry",
+      "description": "A per-song word or phrase with translation and/or explanation; no cross-song mastery.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "word"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "Song / Word / SongSet"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.SongSet",
+      "name": "Song set",
+      "description": "Named local collection of songs.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:capability-studio:term:lyrics.Song"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "songs"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "Song / Word / SongSet"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.SongDraft",
+      "name": "Song input",
+      "description": "Title and pasted text with optional artist and album.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "album": {
+            "type": "string"
+          },
+          "lyricsText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "lyricsText"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "addSongFromPaste"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.SongSetInput",
+      "name": "Song set input",
+      "description": "Name for a new local collection.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "createNewSet"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.LibraryTransfer",
+      "name": "Library transfer",
+      "description": "JSON song or song-set payload, including optional vocabulary.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "json"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "importSongsJson / exportSongsJson"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.TrainingSettings",
+      "name": "Training settings",
+      "description": "Exercise mode, order, options, normalization and cloze difficulty.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "enum": [
+              "nextLine",
+              "cloze",
+              "type",
+              "vocabulary"
+            ]
+          },
+          "order": {
+            "enum": [
+              "sequence",
+              "random"
+            ]
+          },
+          "normalize": {
+            "enum": [
+              "strict",
+              "basic",
+              "punct"
+            ]
+          },
+          "optionCount": {
+            "type": "integer"
+          },
+          "clozeStartMissing": {
+            "type": "integer"
+          },
+          "clozeMaxMissing": {
+            "type": "integer"
+          },
+          "clozeProgression": {
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "clozeInput": {
+            "enum": [
+              "choice",
+              "type"
+            ]
+          },
+          "nextLineInput": {
+            "enum": [
+              "choice",
+              "type"
+            ]
+          },
+          "typeTarget": {
+            "enum": [
+              "nextLine",
+              "currentLine"
+            ]
+          },
+          "uiLang": {
+            "enum": [
+              "en",
+              "es"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "order",
+          "normalize"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "Settings"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSettings.ts",
+          "symbol": "defaultSettings"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.RecallPrompt",
+      "name": "Recall prompt",
+      "description": "A selected text or vocabulary prompt and answer candidates; expected answer is used for evaluation, not necessarily shown.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "enum": [
+              "nextLine",
+              "cloze",
+              "type",
+              "vocabulary"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "expectedAnswer": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "expectedAnswer"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildExerciseArtifacts / buildPromptAndAnswer"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.Response",
+      "name": "Learner response",
+      "description": "Chosen or typed answer.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "submitChoice / submitTypedLine / submitVocabularyChoice"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.Feedback",
+      "name": "Answer feedback",
+      "description": "Correctness and optional detail in the current exercise.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "FeedbackState"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.ImportResult",
+      "name": "Import result",
+      "description": "Count of accepted songs or sets, depending on payload.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "importSongsJson"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.Library",
+      "name": "Library",
+      "description": "Available local song sets.",
+      "synonyms": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "songSets": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:capability-studio:term:lyrics.SongSet"
+            }
+          }
+        },
+        "required": [
+          "songSets"
+        ]
+      },
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "songSets / persistSongs"
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "lyrics.createSet",
+      "name": "Create song set",
+      "description": "Create a personal collection and select it for subsequent songs.",
+      "category": "Library",
+      "input": [
+        {
+          "name": "request",
+          "type": "lyrics.SongSetInput"
+        }
+      ],
+      "output": [
+        {
+          "name": "set",
+          "type": "lyrics.SongSet"
+        }
+      ],
+      "criteria": [
+        "A nonblank trimmed name yields an empty named collection with an identity.",
+        "Blank names do not create a collection."
+      ],
+      "effects": "write",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "createNewSet"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.addSong",
+      "name": "Add pasted lyrics",
+      "description": "Create a song in the current set from pasted lyrics.",
+      "category": "Library",
+      "input": [
+        {
+          "name": "draft",
+          "type": "lyrics.SongDraft"
+        },
+        {
+          "name": "set",
+          "type": "lyrics.SongSet"
+        }
+      ],
+      "output": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        }
+      ],
+      "criteria": [
+        "A title and at least two usable lines allow a song to be created and selected.",
+        "Invalid or insufficient lyrics do not create a usable song.",
+        "Current paste normalization strips blank lines and consecutive duplicates; the desired fidelity of repeated lines requires review."
+      ],
+      "effects": "write",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/components/tabs/SongsTab.vue",
+          "symbol": "handlePasteSong"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "addSongFromPaste"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/utils/text.ts",
+          "symbol": "splitIntoLines / normalizeLines"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed",
+      "openQuestions": [
+        "Should exact stanza boundaries and deliberate repetition be preserved in the future?"
+      ]
+    },
+    {
+      "id": "lyrics.editSong",
+      "name": "Edit song and vocabulary",
+      "description": "Edit lyrics, metadata and per-song vocabulary visually or as JSON.",
+      "category": "Library",
+      "input": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        }
+      ],
+      "output": [
+        {
+          "name": "saved",
+          "type": "lyrics.Song"
+        }
+      ],
+      "criteria": [
+        "A valid edit preserves song identity.",
+        "Words can be annotated with a translation and optional explanation.",
+        "Invalid song structures are refused."
+      ],
+      "effects": "write",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "saveEditedSong / addVocabularyItem"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.importLibrary",
+      "name": "Import songs or sets",
+      "description": "Accept JSON song arrays, song collections or song sets and merge supported items.",
+      "category": "Library",
+      "input": [
+        {
+          "name": "transfer",
+          "type": "lyrics.LibraryTransfer"
+        }
+      ],
+      "output": [
+        {
+          "name": "result",
+          "type": "lyrics.ImportResult"
+        }
+      ],
+      "criteria": [
+        "Recognized valid content is imported with vocabulary where present.",
+        "Malformed input does not produce a successful import.",
+        "Matching identities are merged under current rules."
+      ],
+      "effects": "write",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "importSongsJson"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.exportLibrary",
+      "name": "Export song sets",
+      "description": "Produce portable JSON containing locally stored songs and vocabulary.",
+      "category": "Library",
+      "input": [
+        {
+          "name": "library",
+          "type": "lyrics.Library"
+        }
+      ],
+      "output": [
+        {
+          "name": "transfer",
+          "type": "lyrics.LibraryTransfer"
+        }
+      ],
+      "criteria": [
+        "The exported payload includes song sets and available vocabularies.",
+        "Export is not a persisted learner-history export."
+      ],
+      "effects": "read",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "exportSongsJson"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.configureTraining",
+      "name": "Configure practice",
+      "description": "Choose exercise mode, order and applicable difficulty/answer settings.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "activeSettings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "criteria": [
+        "The selected exercise mode and settings are retained locally.",
+        "Interface language is separate from the language of the song and manually supplied meanings."
+      ],
+      "effects": "write",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSettings.ts",
+          "symbol": "updateSetting / persistSettings"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/types/index.ts",
+          "symbol": "Settings"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.nextLine",
+      "name": "Recall next line",
+      "description": "Produce a nextLine exercise from a chosen song and training settings.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "prompt",
+          "type": "lyrics.RecallPrompt"
+        }
+      ],
+      "criteria": [
+        "Present a line and request the following line.",
+        "Offer selectable alternatives or typed input according to settings."
+      ],
+      "effects": "none",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildPromptAndAnswer / buildNextLineChoices"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.cloze",
+      "name": "Fill missing words",
+      "description": "Produce a cloze exercise from a chosen song and training settings.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "prompt",
+          "type": "lyrics.RecallPrompt"
+        }
+      ],
+      "criteria": [
+        "Hide selected words of a line; accept choices or typed input.",
+        "When enabled, adjust difficulty according to performance, within configured bounds."
+      ],
+      "effects": "none",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildClozeTokens / submitClozeChoice"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.typeLine",
+      "name": "Recall a complete line",
+      "description": "Produce a type exercise from a chosen song and training settings.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "prompt",
+          "type": "lyrics.RecallPrompt"
+        }
+      ],
+      "criteria": [
+        "Request the current or next line according to settings.",
+        "Allow typed recall and feedback."
+      ],
+      "effects": "none",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildPromptAndAnswer / submitTypedLine"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.wordMeaning",
+      "name": "Recognize word meanings",
+      "description": "Produce a vocabulary exercise from a chosen song and training settings.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "prompt",
+          "type": "lyrics.RecallPrompt"
+        }
+      ],
+      "criteria": [
+        "Choose a vocabulary entry from the selected song.",
+        "Use its translation, or explanation if no translation, as the expected answer; draw distractors from the song vocabulary.",
+        "A song with no vocabulary cannot offer a word-meaning question."
+      ],
+      "effects": "none",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildVocabularyOptions / submitVocabularyChoice"
+        }
+      ],
+      "scenarios": [],
+      "children": [],
+      "status": "observed"
+    },
+    {
+      "id": "lyrics.evaluateAnswer",
+      "name": "Evaluate practice answer",
+      "description": "Give correctness feedback for a learner response to an exercise.",
+      "category": "Training",
+      "input": [
+        {
+          "name": "prompt",
+          "type": "lyrics.RecallPrompt"
+        },
+        {
+          "name": "response",
+          "type": "lyrics.Response"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        }
+      ],
+      "output": [
+        {
+          "name": "feedback",
+          "type": "lyrics.Feedback"
+        }
+      ],
+      "criteria": [
+        "Correctness is derived from the exercise target, using configured text normalization for applicable text exercises.",
+        "Incorrect answers provide correction or allow retry according to mode.",
+        "An already locked round is not evaluated again."
+      ],
+      "effects": "interaction",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "submitChoice / submitTypedLine / submitVocabularyChoice / submitClozeChoice"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/utils/text.ts",
+          "symbol": "compareText"
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Correct basic typed recall",
+          "input": {
+            "prompt": {
+              "mode": "type",
+              "expectedAnswer": "Mi ciudad"
+            },
+            "response": {
+              "answer": "mi ciudad"
+            },
+            "settings": {
+              "mode": "type",
+              "order": "sequence",
+              "normalize": "basic"
+            }
+          },
+          "expected": {
+            "feedback": {
+              "ok": true
+            }
+          }
+        }
+      ],
+      "children": [],
+      "status": "observed",
+      "openQuestions": [
+        "Current metrics vary by exercise; consolidate session and longitudinal measurement separately."
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "lyrics.feature.library",
+      "name": "Song library",
+      "description": "Manage personal sets, paste and edit lyrics, import and export song collections.",
+      "capabilityIds": [
+        "lyrics.createSet",
+        "lyrics.addSong",
+        "lyrics.editSong",
+        "lyrics.importLibrary",
+        "lyrics.exportLibrary"
+      ]
+    },
+    {
+      "id": "lyrics.feature.memorization",
+      "name": "Lyric memorization",
+      "description": "Practice line order and exact text through selectable, typed and cloze exercises.",
+      "capabilityIds": [
+        "lyrics.configureTraining",
+        "lyrics.nextLine",
+        "lyrics.cloze",
+        "lyrics.typeLine",
+        "lyrics.evaluateAnswer"
+      ]
+    },
+    {
+      "id": "lyrics.feature.vocabulary",
+      "name": "Vocabulary recognition",
+      "description": "Practice manually/imported word meanings in a selected song.",
+      "capabilityIds": [
+        "lyrics.configureTraining",
+        "lyrics.wordMeaning",
+        "lyrics.evaluateAnswer"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "lyrics.story.add",
+      "name": "Add a song to practice",
+      "kind": "goal",
+      "goal": "Turn pasted lyrics into a selectable song in a personal set.",
+      "external": [
+        {
+          "name": "set",
+          "type": "lyrics.SongSet"
+        },
+        {
+          "name": "draft",
+          "type": "lyrics.SongDraft"
+        }
+      ],
+      "steps": [
+        {
+          "id": "add",
+          "capability": "lyrics.addSong",
+          "bindings": {
+            "draft": {
+              "from": "external",
+              "key": "draft"
+            },
+            "set": {
+              "from": "external",
+              "key": "set"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.library"
+          ]
+        }
+      ],
+      "outcomes": [
+        "The valid song is available for training without manual JSON construction."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/components/tabs/SongsTab.vue",
+          "symbol": "handlePasteSong"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.story.import",
+      "name": "Import an enriched collection",
+      "kind": "goal",
+      "goal": "Bring existing song and vocabulary data into the personal library.",
+      "external": [
+        {
+          "name": "transfer",
+          "type": "lyrics.LibraryTransfer"
+        }
+      ],
+      "steps": [
+        {
+          "id": "import",
+          "capability": "lyrics.importLibrary",
+          "bindings": {
+            "transfer": {
+              "from": "external",
+              "key": "transfer"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.library"
+          ]
+        }
+      ],
+      "outcomes": [
+        "Valid entries are available without recreating vocabulary."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/composables/useSongs.ts",
+          "symbol": "importSongsJson"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.story.nextLine",
+      "name": "Remember the next line",
+      "kind": "goal",
+      "goal": "Recognize or recall the next lyric line.",
+      "external": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        },
+        {
+          "name": "response",
+          "type": "lyrics.Response"
+        }
+      ],
+      "steps": [
+        {
+          "id": "question",
+          "capability": "lyrics.nextLine",
+          "bindings": {
+            "song": {
+              "from": "external",
+              "key": "song"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        },
+        {
+          "id": "answer",
+          "capability": "lyrics.evaluateAnswer",
+          "bindings": {
+            "prompt": {
+              "from": "step",
+              "step": "question",
+              "key": "prompt"
+            },
+            "response": {
+              "from": "external",
+              "key": "response"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        }
+      ],
+      "outcomes": [
+        "The answer is assessed and the learner receives feedback."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildExerciseArtifacts / submit answer handlers"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.story.cloze",
+      "name": "Complete a lyric line",
+      "kind": "goal",
+      "goal": "Recall missing words from a lyric line.",
+      "external": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        },
+        {
+          "name": "response",
+          "type": "lyrics.Response"
+        }
+      ],
+      "steps": [
+        {
+          "id": "question",
+          "capability": "lyrics.cloze",
+          "bindings": {
+            "song": {
+              "from": "external",
+              "key": "song"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        },
+        {
+          "id": "answer",
+          "capability": "lyrics.evaluateAnswer",
+          "bindings": {
+            "prompt": {
+              "from": "step",
+              "step": "question",
+              "key": "prompt"
+            },
+            "response": {
+              "from": "external",
+              "key": "response"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        }
+      ],
+      "outcomes": [
+        "The answer is assessed and the learner receives feedback."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildExerciseArtifacts / submit answer handlers"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.story.typeLine",
+      "name": "Recall a line unaided",
+      "kind": "goal",
+      "goal": "Produce a complete target line by typing.",
+      "external": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        },
+        {
+          "name": "response",
+          "type": "lyrics.Response"
+        }
+      ],
+      "steps": [
+        {
+          "id": "question",
+          "capability": "lyrics.typeLine",
+          "bindings": {
+            "song": {
+              "from": "external",
+              "key": "song"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        },
+        {
+          "id": "answer",
+          "capability": "lyrics.evaluateAnswer",
+          "bindings": {
+            "prompt": {
+              "from": "step",
+              "step": "question",
+              "key": "prompt"
+            },
+            "response": {
+              "from": "external",
+              "key": "response"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.memorization"
+          ]
+        }
+      ],
+      "outcomes": [
+        "The answer is assessed and the learner receives feedback."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildExerciseArtifacts / submit answer handlers"
+        }
+      ]
+    },
+    {
+      "id": "lyrics.story.wordMeaning",
+      "name": "Understand a song's vocabulary",
+      "kind": "goal",
+      "goal": "Recognize the meaning of annotated words in a song.",
+      "external": [
+        {
+          "name": "song",
+          "type": "lyrics.Song"
+        },
+        {
+          "name": "settings",
+          "type": "lyrics.TrainingSettings"
+        },
+        {
+          "name": "response",
+          "type": "lyrics.Response"
+        }
+      ],
+      "steps": [
+        {
+          "id": "question",
+          "capability": "lyrics.wordMeaning",
+          "bindings": {
+            "song": {
+              "from": "external",
+              "key": "song"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.vocabulary"
+          ]
+        },
+        {
+          "id": "answer",
+          "capability": "lyrics.evaluateAnswer",
+          "bindings": {
+            "prompt": {
+              "from": "step",
+              "step": "question",
+              "key": "prompt"
+            },
+            "response": {
+              "from": "external",
+              "key": "response"
+            },
+            "settings": {
+              "from": "external",
+              "key": "settings"
+            }
+          },
+          "featureIds": [
+            "lyrics.feature.vocabulary"
+          ]
+        }
+      ],
+      "outcomes": [
+        "The answer is assessed and the learner receives feedback."
+      ],
+      "status": "observed",
+      "roleIds": [
+        "lyrics.role.learner"
+      ],
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "buildExerciseArtifacts / submit answer handlers"
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "applications": [
+    {
+      "id": "lyrics.app.web",
+      "name": "Lyrics Trainer",
+      "description": "Standalone learner-facing application for lyrics and vocabulary practice.",
+      "journeys": [
+        "lyrics.story.add",
+        "lyrics.story.import",
+        "lyrics.story.nextLine",
+        "lyrics.story.cloze",
+        "lyrics.story.typeLine",
+        "lyrics.story.wordMeaning"
+      ],
+      "profiles": [],
+      "experience": "Personal repertoire and configurable exercises with local library and settings.",
+      "status": "observed",
+      "evidence": [
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "src/App.vue",
+          "symbol": "application tabs and training"
+        },
+        {
+          "repository": "niwrA/lyrics-trainer",
+          "revision": "ec9fbd1ea1446c5386139a6a87024230d086963a",
+          "path": "package.json",
+          "symbol": "Vue/Vite dependencies"
+        }
+      ],
+      "openQuestions": [
+        "No account or backend currently observed. The existing external vocabulary-generation script is not an integrated user workflow."
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "lyrics.proposal.shared-backend",
+      "title": "Shared backend and account",
+      "detail": "Reuse the Tango Arranger C# backend and user identity as the first integration increment, retaining distinct application permissions and first-party session handling on both domains. Preserve anonymous local use or explicitly decide migration behavior; import existing local songs, sets, vocabulary and settings safely with idempotent reconciliation. Verify both domains, sign-out, session persistence, privacy and cross-user isolation; no new infrastructure by default.",
+      "category": "enhancement",
+      "status": "proposed",
+      "createdAt": "2026-12-23T00:00:00.000Z",
+      "updatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lyrics.proposal.ai-lyrics",
+      "title": "Paste lyrics and train immediately",
+      "detail": "Add a Spanish lyric by pasting text once. Detect or choose source and learning language. Generate contextual translation, word meanings, expressions and notes in a backend capability; allow editing/retry, preserve original text and human corrections, and start existing vocabulary training without an external script or JSON roundtrip. Track text version and cost; avoid publishing private text.",
+      "category": "enhancement",
+      "status": "proposed",
+      "createdAt": "2026-12-23T00:00:00.000Z",
+      "updatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lyrics.proposal.language-knowledge",
+      "title": "Personal vocabulary across songs",
+      "detail": "Separate surface form, lemma, contextual sense, expressions and personal knowledge. Train recognition and recall independently, retain review events across songs, support planned spaced repetition and Spanish variants (including Rioplatense and lunfardo). Preserve legacy vocabulary; knowledge and training scores remain private.",
+      "category": "enhancement",
+      "status": "proposed",
+      "createdAt": "2026-12-23T00:00:00.000Z",
+      "updatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lyrics.proposal.shared-catalog",
+      "title": "Shared song identity and repertoire",
+      "detail": "Connect the two products through stable shared musical-work identities distinct from lyrics versions and arrangements. Support optional associations, avoid title-only merges, preserve permissions and allow songs with no arrangement or no lyrics. Provide deep links and setlist-driven practice; later map text passages to score/cues and singer display.",
+      "category": "enhancement",
+      "status": "proposed",
+      "createdAt": "2026-12-23T00:00:00.000Z",
+      "updatedAt": "2026-12-23T00:00:00.000Z"
+    }
+  ]
+}

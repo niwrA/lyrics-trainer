@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "workspaceId": "niwra.lyrics-trainer",
+  "workspace": "workspace.json",
+  "description": "Portable functional specification of Lyrics Trainer."
+}
